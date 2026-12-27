@@ -1,0 +1,4 @@
+{
+  "healthcheckIntervalMinutes": 5,
+  "apiBaseUrl": ""
+}

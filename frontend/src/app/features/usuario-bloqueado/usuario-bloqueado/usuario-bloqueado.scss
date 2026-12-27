@@ -1,0 +1,14 @@
+.blocked-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.card {
+  width: min(560px, 100%);
+}
+
+h1 {
+  margin-top: 0;
+}

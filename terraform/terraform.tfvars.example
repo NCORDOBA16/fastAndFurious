@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars locally. Do not commit terraform.tfvars.
+# jwt_secret, sql_administrator_password, connectionstring_aes_key and connectionstring_ciphertext have no defaults.
+
+location                    = "eastus"
+environment                 = "demo"
+project_name                = "faf"
+use_placeholder_images      = true
+swagger_enabled             = true
+sql_allowed_client_ips           = []
+existing_sql_resource_group_name = "rg-sql-dev-eastus"
+existing_sql_server_name         = "sql-fastandfurious-dev"
+sql_administrator_login          = "adminDB"
+sql_database_name                = "FastAndFurious"
+jwt_secret                       = "replace-with-a-32-character-minimum-secret"
+sql_administrator_password       = "ReplaceWithStrongP@ss1"
+connectionstring_aes_key         = "replace-with-base64-of-32-byte-aes-key"
+connectionstring_ciphertext      = "replace-with-aes-256-gcm-base64-payload"

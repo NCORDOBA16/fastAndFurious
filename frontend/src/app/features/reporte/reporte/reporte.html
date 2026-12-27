@@ -1,0 +1,65 @@
+<section class="page">
+  <header>
+    <h1>Reporte de ventas</h1>
+    <p>Consulte remesas e imprima guía o factura con los datos persistidos.</p>
+  </header>
+
+  <form class="card filtros" (submit)="$event.preventDefault(); filtrar()">
+    <div class="field">
+      <label for="remesa">Filtrar por remesa</label>
+      <input id="remesa" [value]="remesa()" (input)="onFiltro($any($event.target).value)" />
+    </div>
+    <button class="btn" type="submit">Buscar</button>
+  </form>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="card">
+    @if (cargando()) {
+      <p>Cargando ventas…</p>
+    }
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Remesa</th>
+          <th>Origen</th>
+          <th>Destino</th>
+          <th>Peso</th>
+          <th>Valor declarado</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id || item.numeroRemesa) {
+          <tr>
+            <td>{{ item.numeroRemesa }}</td>
+            <td>{{ item.origen }}</td>
+            <td>{{ item.destino }}</td>
+            <td>{{ item.pesoKg | number: '1.0-3' }} kg</td>
+            <td>{{ item.valorDeclarado | currency: 'COP':'symbol-narrow':'1.0-0' }}</td>
+            <td>{{ item.soldAtUtc | bogotaFecha }}</td>
+            <td>{{ item.total | currency: 'COP':'symbol-narrow':'1.2-2' }}</td>
+            <td class="acciones">
+              <a [routerLink]="['/documentos', 'guia', item.id]" queryParamsHandling="preserve">Imprimir Guía</a>
+              <a [routerLink]="['/documentos', 'factura', item.id]" queryParamsHandling="preserve">Imprimir Factura</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8">No hay ventas para mostrar.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pager">
+      <button type="button" class="btn btn-secondary" (click)="anterior()" [disabled]="page() <= 1">Anterior</button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button type="button" class="btn btn-secondary" (click)="siguiente()" [disabled]="page() >= totalPages()">Siguiente</button>
+    </div>
+  </div>
+</section>

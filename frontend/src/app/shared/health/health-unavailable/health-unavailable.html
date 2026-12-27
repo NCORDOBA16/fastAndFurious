@@ -1,0 +1,20 @@
+<section class="unavailable-wrap" role="alert" aria-live="assertive">
+  <article class="card">
+    <h1>Servicio no disponible</h1>
+    <p>{{ summary() }}</p>
+    <dl class="status-list">
+      <div>
+        <dt>Servicio backend</dt>
+        <dd>{{ backendLabel() }}</dd>
+      </div>
+      <div>
+        <dt>Base de datos</dt>
+        <dd>{{ databaseLabel() }}</dd>
+      </div>
+    </dl>
+    <p class="hint">La aplicación volverá a verificar el estado de forma automática. También puede reintentar ahora.</p>
+    <button type="button" class="btn" (click)="retry()" [disabled]="checking()">
+      {{ checking() ? 'Verificando…' : 'Reintentar ahora' }}
+    </button>
+  </article>
+</section>

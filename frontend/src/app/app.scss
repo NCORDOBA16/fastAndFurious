@@ -1,0 +1,14 @@
+.health-checking {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+
+.health-checking .card {
+  width: min(720px, 100%);
+}
+
+.health-checking h1 {
+  margin-top: 0;
+}

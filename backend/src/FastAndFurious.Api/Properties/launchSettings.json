@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "SWAGGER_ENABLED": "true",
+        "AUTH_RETRY_MAX_ATTEMPTS": "3",
+        "AUTH_RETRY_BASE_DELAY_MS": "200",
+        "JWT_SECRET": "local-dev-jwt-secret-key-32chars!!",
+        "JWT_ISSUER": "FastAndFurious",
+        "JWT_AUDIENCE": "FastAndFurious.Spa",
+        "CONNECTIONSTRING_AES_KEY": "aLq7Hd2v9M34lCK1Fn8mPh/zI95KQtFJix595EhFaGw=",
+        "CONNECTIONSTRING_CIPHERTEXT": "v4b8U4iq2rcW+X9LpKUYoupA8StcSmd8fIp6XoYK3iHr0za028tcfuoSJV7RaSMtPqkPdIsQdN9/rFF85X7QQz8B7ZIq+ge7ZB9hqu30WtaiJFELenZdCGl92JkYcletYY6uqG4+yn3xs/ciruE3dqUbvlERE+yaGL+PvuWIOE2eYmtYKgJl0f07LT9liOZosySLNE+UkIlSf7fL",
+        "COOKIE_SECURE": "false",
+        "COOKIE_SAMESITE": "Lax"
+      }
+    }
+  }
+}

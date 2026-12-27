@@ -1,0 +1,12 @@
+@if (!monitor.checked()) {
+  <section class="health-checking" role="status" aria-live="polite">
+    <article class="card">
+      <h1>Verificando el servicio backend</h1>
+      <p>Espere mientras se confirma que el backend y la base de datos están disponibles.</p>
+    </article>
+  </section>
+} @else if (!monitor.healthy()) {
+  <app-health-unavailable />
+} @else {
+  <router-outlet />
+}

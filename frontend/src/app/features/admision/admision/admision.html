@@ -1,0 +1,265 @@
+<section class="page">
+  <header class="page-head">
+    <h1>Admisión de envíos</h1>
+    <p>Capture remitente, destinatario y paquete. La liquidación se cotiza con los parámetros vigentes.</p>
+  </header>
+
+  @if (store.cargandoCatalogo()) {
+    <p>Cargando ciudades y parámetros…</p>
+  }
+
+  @if (store.error()) {
+    <div class="alert alert-error" role="alert">{{ store.error() }}</div>
+  }
+
+  @if (store.venta(); as venta) {
+    <article class="card success">
+      <h2>Venta confirmada</h2>
+      <p>Número de remesa: <strong>{{ venta.numeroRemesa }}</strong></p>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/documentos', 'guia', venta.id]" queryParamsHandling="preserve">Imprimir remesa</a>
+        <a class="btn btn-secondary" [routerLink]="['/documentos', 'factura', venta.id]" queryParamsHandling="preserve">Generar factura</a>
+        <button type="button" class="btn btn-secondary" (click)="store.reset()">Nueva admisión</button>
+      </div>
+    </article>
+  } @else {
+    <form class="card" (submit)="$event.preventDefault(); store.confirmar()">
+      <div class="grid-2">
+        <fieldset>
+          <legend>Remitente</legend>
+          <div class="field">
+            <label for="rem-tipo">Tipo de documento</label>
+            <select id="rem-tipo" [value]="store.form().remitente.tipoDocumento" (change)="onTipo('remitente', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.tipoDocumento">
+              <option value="">Seleccione</option>
+              @for (tipo of tipos; track tipo) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+            @if (store.mostrarErrores() && store.errores().remitente.tipoDocumento; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-num">Número de documento</label>
+            <input id="rem-num" [value]="store.form().remitente.numeroDocumento" (input)="onParte('remitente', 'numeroDocumento', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.numeroDocumento" />
+            @if (store.mostrarErrores() && store.errores().remitente.numeroDocumento; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-pn">Primer nombre</label>
+            <input id="rem-pn" [value]="store.form().remitente.primerNombre" (input)="onParte('remitente', 'primerNombre', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.primerNombre" />
+            @if (store.mostrarErrores() && store.errores().remitente.primerNombre; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-sn">Segundo nombre</label>
+            <input id="rem-sn" [value]="store.form().remitente.segundoNombre" (input)="onParte('remitente', 'segundoNombre', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.segundoNombre" />
+            @if (store.mostrarErrores() && store.errores().remitente.segundoNombre; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-pa">Primer apellido</label>
+            <input id="rem-pa" [value]="store.form().remitente.primerApellido" (input)="onParte('remitente', 'primerApellido', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.primerApellido" />
+            @if (store.mostrarErrores() && store.errores().remitente.primerApellido; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-sa">Segundo apellido</label>
+            <input id="rem-sa" [value]="store.form().remitente.segundoApellido" (input)="onParte('remitente', 'segundoApellido', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.segundoApellido" />
+            @if (store.mostrarErrores() && store.errores().remitente.segundoApellido; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="origen">Ciudad origen</label>
+            <select id="origen" [value]="store.form().origenCiudadCodigo" (change)="store.patchForm({ origenCiudadCodigo: $any($event.target).value })" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().origenCiudadCodigo">
+              <option value="">Seleccione</option>
+              @for (ciudad of store.ciudades(); track ciudad.codigo) {
+                <option [value]="ciudad.codigo">{{ ciudad.nombre }}</option>
+              }
+            </select>
+            @if (store.mostrarErrores() && store.errores().origenCiudadCodigo; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-dir">Dirección origen</label>
+            <input id="rem-dir" [value]="store.form().remitente.direccion" (input)="onParte('remitente', 'direccion', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.direccion" />
+            @if (store.mostrarErrores() && store.errores().remitente.direccion; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="rem-tel">Teléfono</label>
+            <input id="rem-tel" inputmode="numeric" [value]="store.form().remitente.telefono" (input)="onParte('remitente', 'telefono', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().remitente.telefono" />
+            @if (store.mostrarErrores() && store.errores().remitente.telefono; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Destinatario</legend>
+          <div class="field">
+            <label for="des-tipo">Tipo de documento</label>
+            <select id="des-tipo" [value]="store.form().destinatario.tipoDocumento" (change)="onTipo('destinatario', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.tipoDocumento">
+              <option value="">Seleccione</option>
+              @for (tipo of tipos; track tipo) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+            @if (store.mostrarErrores() && store.errores().destinatario.tipoDocumento; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-num">Número de documento</label>
+            <input id="des-num" [value]="store.form().destinatario.numeroDocumento" (input)="onParte('destinatario', 'numeroDocumento', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.numeroDocumento" />
+            @if (store.mostrarErrores() && store.errores().destinatario.numeroDocumento; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-pn">Primer nombre</label>
+            <input id="des-pn" [value]="store.form().destinatario.primerNombre" (input)="onParte('destinatario', 'primerNombre', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.primerNombre" />
+            @if (store.mostrarErrores() && store.errores().destinatario.primerNombre; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-sn">Segundo nombre</label>
+            <input id="des-sn" [value]="store.form().destinatario.segundoNombre" (input)="onParte('destinatario', 'segundoNombre', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.segundoNombre" />
+            @if (store.mostrarErrores() && store.errores().destinatario.segundoNombre; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-pa">Primer apellido</label>
+            <input id="des-pa" [value]="store.form().destinatario.primerApellido" (input)="onParte('destinatario', 'primerApellido', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.primerApellido" />
+            @if (store.mostrarErrores() && store.errores().destinatario.primerApellido; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-sa">Segundo apellido</label>
+            <input id="des-sa" [value]="store.form().destinatario.segundoApellido" (input)="onParte('destinatario', 'segundoApellido', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.segundoApellido" />
+            @if (store.mostrarErrores() && store.errores().destinatario.segundoApellido; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="destino">Ciudad destino</label>
+            <select id="destino" [value]="store.form().destinoCiudadCodigo" (change)="store.patchForm({ destinoCiudadCodigo: $any($event.target).value })" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinoCiudadCodigo">
+              <option value="">Seleccione</option>
+              @for (ciudad of store.ciudades(); track ciudad.codigo) {
+                <option [value]="ciudad.codigo">{{ ciudad.nombre }}</option>
+              }
+            </select>
+            @if (store.mostrarErrores() && store.errores().destinoCiudadCodigo; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-dir">Dirección destino</label>
+            <input id="des-dir" [value]="store.form().destinatario.direccion" (input)="onParte('destinatario', 'direccion', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.direccion" />
+            @if (store.mostrarErrores() && store.errores().destinatario.direccion; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="des-tel">Teléfono</label>
+            <input id="des-tel" inputmode="numeric" [value]="store.form().destinatario.telefono" (input)="onParte('destinatario', 'telefono', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().destinatario.telefono" />
+            @if (store.mostrarErrores() && store.errores().destinatario.telefono; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset>
+        <legend>Paquete</legend>
+        <div class="grid-2">
+          <div class="field">
+            <label for="largo">Largo (m)</label>
+            <input id="largo" inputmode="decimal" [value]="store.form().largoM || ''" (input)="onDimension('largoM', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().largoM" />
+            @if (store.mostrarErrores() && store.errores().largoM; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="ancho">Ancho (m)</label>
+            <input id="ancho" inputmode="decimal" [value]="store.form().anchoM || ''" (input)="onDimension('anchoM', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().anchoM" />
+            @if (store.mostrarErrores() && store.errores().anchoM; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="alto">Alto (m)</label>
+            <input id="alto" inputmode="decimal" [value]="store.form().altoM || ''" (input)="onDimension('altoM', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().altoM" />
+            @if (store.mostrarErrores() && store.errores().altoM; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="peso">Peso (kg)</label>
+            <input id="peso" inputmode="decimal" [value]="store.form().pesoKg || ''" (input)="onDimension('pesoKg', $any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().pesoKg" />
+            @if (store.mostrarErrores() && store.errores().pesoKg; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="valor">Valor declarado (COP)</label>
+            <input id="valor" inputmode="numeric" [value]="store.form().valorDeclarado || ''" (input)="onValor($any($event.target).value)" [attr.aria-invalid]="store.mostrarErrores() && !!store.errores().valorDeclarado" />
+            @if (store.mostrarErrores() && store.errores().valorDeclarado; as error) {
+              <span class="error">{{ error }}</span>
+            }
+          </div>
+          <div class="field">
+            <label>Volumen (m³)</label>
+            <output>{{ store.volumenM3() | number: '1.3-6' }}</output>
+          </div>
+        </div>
+      </fieldset>
+
+      @if (store.topeVolumenExcedido()) {
+        <div class="alert alert-warn">El volumen supera el tope parametrizado. No se puede confirmar la venta.</div>
+      }
+      @if (store.topeValorExcedido()) {
+        <div class="alert alert-warn">El valor declarado supera el tope parametrizado. No se puede confirmar la venta.</div>
+      }
+
+      <article class="quote">
+        <h2>Liquidación</h2>
+        @if (store.cotizando()) {
+          <p>Cotizando…</p>
+        } @else if (store.cotizacion(); as cotizacion) {
+          <dl>
+            <div><dt>Valor bruto</dt><dd>{{ cotizacion.valorBruto | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>Cargo valor declarado</dt><dd>{{ cotizacion.cargoDeclarado | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>Subtotal</dt><dd>{{ cotizacion.subtotal | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>IVA</dt><dd>{{ cotizacion.iva | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>Total</dt><dd>{{ cotizacion.total | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+          </dl>
+        } @else {
+          <p>Complete el formulario válido para ver la cotización.</p>
+          @if (store.mostrarErrores()) {
+            <div class="alert alert-warn" role="status">
+              <p>No se puede cotizar ni confirmar la venta hasta corregir:</p>
+              <ul class="validation-list">
+                @for (mensaje of store.mensajesValidacion(); track mensaje) {
+                  <li>{{ mensaje }}</li>
+                }
+              </ul>
+            </div>
+          }
+        }
+      </article>
+
+      <button class="btn" type="submit" [disabled]="!store.puedeConfirmar()">Confirmar venta</button>
+    </form>
+  }
+</section>

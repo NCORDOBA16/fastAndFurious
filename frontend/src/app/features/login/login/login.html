@@ -1,0 +1,28 @@
+<section class="login-wrap">
+  <form class="card login-card" (submit)="onSubmit(); $event.preventDefault()">
+    <h1>Iniciar sesión</h1>
+    <p>Ingrese con el usuario operador para acceder a admisión y reporte.</p>
+
+    <div class="field">
+      <label for="userName">Usuario</label>
+      <input id="userName" autocomplete="username" [formField]="loginForm.userName" />
+      @if (loginForm.userName().touched() && loginForm.userName().errors().length) {
+        <span class="error">{{ loginForm.userName().errors()[0].message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" autocomplete="current-password" [formField]="loginForm.password" />
+      @if (loginForm.password().touched() && loginForm.password().errors().length) {
+        <span class="error">{{ loginForm.password().errors()[0].message }}</span>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <button class="btn" type="submit" [disabled]="loginForm().invalid() || enviando()">Entrar</button>
+  </form>
+</section>

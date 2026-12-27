@@ -1,0 +1,83 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
+    container_name: fastandfurious-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD is required}
+      MSSQL_PID: Developer
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/FastAndFurious.Api/Dockerfile
+    container_name: fastandfurious-api
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5080:8080"
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      CONNECTIONSTRING_AES_KEY: ${CONNECTIONSTRING_AES_KEY:?CONNECTIONSTRING_AES_KEY is required}
+      CONNECTIONSTRING_CIPHERTEXT: ${CONNECTIONSTRING_CIPHERTEXT_DOCKER:?CONNECTIONSTRING_CIPHERTEXT_DOCKER is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      AUTH_RETRY_MAX_ATTEMPTS: ${AUTH_RETRY_MAX_ATTEMPTS:?AUTH_RETRY_MAX_ATTEMPTS is required}
+      AUTH_RETRY_BASE_DELAY_MS: ${AUTH_RETRY_BASE_DELAY_MS:?AUTH_RETRY_BASE_DELAY_MS is required}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:?SWAGGER_ENABLED is required}
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: Lax
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
+      SAGA_DATA_PATH: /app/saga-data
+      SAGA_MAX_ATTEMPTS: ${SAGA_MAX_ATTEMPTS:-3}
+    volumes:
+      - api-saga-data:/app/saga-data
+      - api-auth-logs:/app/auth-logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  spa:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fastandfurious-spa
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4200:80"
+    environment:
+      HEALTHCHECK_INTERVAL_MINUTES: ${HEALTHCHECK_INTERVAL_MINUTES:-5}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  sqlserver-data:
+  api-saga-data:
+  api-auth-logs:

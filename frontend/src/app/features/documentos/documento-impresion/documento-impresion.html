@@ -1,0 +1,55 @@
+<section class="page documento">
+  <div class="no-print toolbar">
+    <a routerLink="/reporte" queryParamsHandling="preserve">Volver al reporte</a>
+    <button type="button" class="btn" (click)="imprimir()" [disabled]="!venta()">Imprimir</button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (venta(); as venta) {
+    @if (esFactura()) {
+      <article class="card">
+        <h1>Factura de venta</h1>
+        <p>Número de remesa / factura: <strong>{{ venta.numeroRemesa }}</strong></p>
+        <p>Fecha: {{ venta.soldAtUtc | bogotaFecha }}</p>
+        <h2>Titular (remitente)</h2>
+        <p>{{ nombreCompleto(venta.remitente) }}</p>
+        <p>{{ venta.remitente.tipoDocumento }} {{ venta.remitente.numeroDocumento }}</p>
+        <p>{{ venta.remitente.direccion }} · {{ venta.origenCiudadNombre }}</p>
+        <p>Teléfono: {{ venta.remitente.telefono }}</p>
+        <dl>
+          <div><dt>Valor bruto</dt><dd>{{ venta.valorBruto | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+          <div><dt>IVA</dt><dd>{{ venta.iva | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+          <div><dt>Total</dt><dd>{{ venta.total | currency: 'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+        </dl>
+      </article>
+    } @else {
+      <article class="card">
+        <h1>Guía / Remesa</h1>
+        <p>Número: <strong>{{ venta.numeroRemesa }}</strong></p>
+        <p>Fecha: {{ venta.soldAtUtc | bogotaFecha }}</p>
+        <div class="grid-2">
+          <section>
+            <h2>Remitente</h2>
+            <p>{{ nombreCompleto(venta.remitente) }}</p>
+            <p>{{ venta.remitente.tipoDocumento }} {{ venta.remitente.numeroDocumento }}</p>
+            <p>{{ venta.origenCiudadNombre }} — {{ venta.remitente.direccion }}</p>
+            <p>{{ venta.remitente.telefono }}</p>
+          </section>
+          <section>
+            <h2>Destinatario</h2>
+            <p>{{ nombreCompleto(venta.destinatario) }}</p>
+            <p>{{ venta.destinatario.tipoDocumento }} {{ venta.destinatario.numeroDocumento }}</p>
+            <p>{{ venta.destinoCiudadNombre }} — {{ venta.destinatario.direccion }}</p>
+            <p>{{ venta.destinatario.telefono }}</p>
+          </section>
+        </div>
+        <p>Peso: {{ venta.pesoKg | number: '1.0-3' }} kg</p>
+        <p>Volumen: {{ venta.volumenM3 | number: '1.3-6' }} m³</p>
+        <p>Valor declarado: {{ venta.valorDeclarado | currency: 'COP':'symbol-narrow':'1.0-0' }}</p>
+      </article>
+    }
+  }
+</section>
